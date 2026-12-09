@@ -9,7 +9,7 @@
 | 2A202603055 | Nguyễn Duy Khánh | Team Leader, AI/Technical Lead: TODO-1…7, quy tắc tuỳ chọn, `prompt_ai.md`, review cờ DMS sự kiện | Nguyễn Việt Quân |
 | 2A202603035 | Nguyễn Việt Quân | Backend, QC automation: chạy lại script và test, review cờ EAR, mặt nạ dây, vị trí điểm Bài 3 | Nguyễn Duy Khánh |
 | 2A202603094 | Nguyễn Thị Thúy An | Data Quality Lead: review cờ danh tính, chia tập, ma trận, Bài 3 cấu trúc; nghiệm thu issue list | Lê Ngọc Bích Loan |
-| 2A202603070 | Lê Ngọc Bích Loan | Data Production Lead: review cờ phiếu đồng ý, OMS Bài 1 và Bài 4; chia cờ cho nhóm | Nguyễn Thị Thúy An |
+| 2A202603070 | Lê Ngọc Bích Loan | Data Production Lead: review cờ phiếu đồng ý, OMS Bài 1 và Bài 4; chia cờ cho nhóm; kiểm chéo TODO-2/5 (code của Khánh) | Nguyễn Thị Thúy An |
 
 | Việc | Người phụ trách | Bằng chứng |
 | --- | --- | --- |
