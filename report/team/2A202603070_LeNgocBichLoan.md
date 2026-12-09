@@ -32,7 +32,11 @@ Quy ước khi sửa: chỉ bỏ khoảng trắng hai đầu của `point_id`, k
 
 Các mốc số test theo thời điểm (log pytest từng thời điểm, không chỉnh lại số cũ): 12 pass (code gốc); 17 pass + 5 xfail (file test mới, trước khi sửa 2 lỗi); 48 rồi 49 pass + 5 xfail (khi sửa 2 lỗi TODO-5, số nêu ở bảng trên); 52 pass + 5 xfail (sau khi thêm test bổ sung và test tích hợp trên CAB-L01/CAB-B01); 51 pass + 5 xfail (sau khi bỏ một test trùng chức năng với test kiểm mã quy tắc); 59 pass, 0 xfail (bản cuối, sau final patch). Tôi không xác định lại được chính xác 3 test nào làm số tăng từ 49 lên 52.
 
-Hạn chế về độ ổn định: có đúng một lần chạy pytest ở bản cuối báo 1 test FAIL (58 pass); tôi chưa xác định được test nào và nguyên nhân. Sau đó chạy 30 PYTHONHASHSEED cố định (0–29, lưu log đầy đủ từng lần), chạy riêng file test mới, đảo ngược/ngẫu nhiên thứ tự và chạy song song đều 59 pass; nguyên nhân lần FAIL vẫn chưa xác định nên chưa thể khẳng định bộ test hoàn toàn ổn định. Trạng thái: các thay đổi code và test (mục 2, 3, 4) hiện ở máy Loan, chưa được commit/push hay nghiệm thu; đang chờ Khánh quyết định.
+Hạn chế về độ ổn định: có đúng một lần chạy pytest báo 1 test FAIL (58 pass); không còn traceback, tôi chưa xác định được test nào và nguyên nhân, và chưa tái hiện được. Sau đó chạy 30 PYTHONHASHSEED cố định (0–29, lưu log đầy đủ từng lần) đều 59 pass (1.770 lượt).
+
+Trạng thái bàn giao: nhóm A (TEAM.md, `issue_list.csv`, báo cáo cá nhân) đã push ở commit 35f70ff; nhóm B (`src/kiem_cabin.py`, `tests/test_todo2_todo5_edge_cases.py`) đã push ở commit c21926c và Khánh đã duyệt bàn giao code. Chưa merge vào main.
+
+Bổ sung theo yêu cầu của Khánh: `tests/conftest.py` có fixture autouse `reset_qc_state`, patch `qc.FLAGS` và `qc.CANH_BAO` thành danh sách rỗng mới trước mỗi test và khôi phục sau test (kể cả khi test lỗi); thêm `tests/test_state_isolation.py` (4 test) để chứng minh fixture hoạt động. Không đổi logic production. Sau khi thêm: pytest 63 passed, 0 xfail (59 + 4 test mới); chạy lại 30 PYTHONHASHSEED (0–29) đều 63 passed (1.890 lượt), log ở thư mục mới; report CAB-L01 và CAB-B01 byte-identical với code gốc (cùng SHA256). Fixture chỉ giảm nguy cơ rò rỉ trạng thái giữa các test; nó không chứng minh nguyên nhân của lần FAIL cũ, và nguyên nhân đó vẫn chưa xác định.
 
 Kiểm thêm trên bản sao CAB-B01 cố ý bỏ toàn bộ điểm của cab_1001 frame 11: code cũ vẫn ra 77 cờ, code mới ra 78 cờ, thêm đúng `thieu_skeleton cab_1001 11-11`.
 
