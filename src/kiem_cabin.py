@@ -20,7 +20,7 @@ Phần TODO-1 … TODO-7 là phần bắt buộc của Lab. Phần TUỲ CHỌN 
 Được nhờ trợ lý AI viết code, nhưng: quy tắc lấy từ guideline, không để AI đoán;
 chạy thử trên dòng sai cố ý và dòng đúng trước khi tin; không dán ảnh mặt vào AI.
 """
-import argparse, csv, json, math, os, re, statistics
+import argparse, csv, json, logging, math, os, re, statistics, sys
 from collections import Counter, defaultdict
 
 import numpy as np
@@ -81,8 +81,14 @@ def nap_lo(lo):
 
 def diem_dung_duoc(L, clip, frame):
     """dict point_id -> (x, y) cho các điểm có toạ độ và không Outside."""
-    return {int(p["point_id"]): (float(p["x"]), float(p["y"]))
-            for p in L["diem"][(clip, frame)] if p["x"] != "" and p["outside"] == "0"}
+    out = {}
+    for p in L["diem"][(clip, frame)]:
+        if p["x"] == "" or p["outside"] != "0":
+            continue
+        pid = doc_point_id(p, clip, frame)          # point_id hỏng: bỏ dòng đó + ghi CANH_BAO, không crash
+        if pid is not None:
+            out[pid] = (float(p["x"]), float(p["y"]))
+    return out
 
 # =====================================================================
 # ĐÃ CÓ SẴN — bản cơ bản theo video
@@ -182,11 +188,25 @@ def todo2_hoso_chia_tap_ma_tran(L):
     """
     dong = {r["file"]: r for r in L["manifest"]}
     tap_cua_nguoi, so_file = defaultdict(set), Counter()
+    # Chỉ cảnh báo (CANH_BAO), không tạo cờ/mã quy tắc mới: lệch manifest <-> chia_tap, source/person_id bất thường
+    for f in L["chia_tap"]:
+        if f not in dong:
+            canh_bao(("chia_tap_thua", f), nguon="chia_tap.csv", doi_tuong=f, ly_do="tệp có trong chia_tap.csv nhưng không có trong manifest.csv")
+    for r in L["manifest"]:
+        src = r["source"].strip()                    # KHÔNG chuẩn hoá chữ hoa/thường: source ngoài {real, synth} chỉ bị cảnh báo
+        if src not in ("real", "synth"):
+            canh_bao(("source", r["file"]), nguon="manifest.csv", doi_tuong=r["file"], ly_do=f"source {r['source']!r} ngoài tập {{real, synth}}")
+        elif src == "real":
+            if r["file"] not in L["chia_tap"]:
+                canh_bao(("chia_tap_thieu", r["file"]), nguon="manifest.csv", doi_tuong=r["file"], ly_do="clip thật không có trong chia_tap.csv")
+            if r["person_id"] not in L["nguoi"]:
+                canh_bao(("person", r["file"]), nguon="manifest.csv", doi_tuong=r["file"], ly_do=f"person_id {r['person_id']!r} trống hoặc không có trong nguoi_tham_gia.csv")
     for f, tap in L["chia_tap"].items():
+        tap = tap.strip().lower()                    # " test", "Test" vẫn là test
         r = dong.get(f)
         if r is None:
             continue
-        if r["source"].strip() != "real":
+        if r["source"].strip() != "real":            # phân loại giữ nguyên như bản gốc
             if tap == "test":
                 flag("hoso", f, "split", "synth_trong_test", "cao", "Ô 3", "synthetic nằm trong tập test")
             continue
@@ -305,6 +325,34 @@ def todo4_dms_ear(L):
                          f"{mat}: eye=open nhưng EAR < {TI_LE:.0%} mức mở ({nguong / TI_LE:.3f}) "
                          f"trong {b - a + 1} frame")
 
+CANH_BAO = []        # dữ liệu không hợp lệ gặp khi kiểm (để truy vết; KHÔNG phải cờ của report)
+log = logging.getLogger("kiem_cabin")
+
+def canh_bao(khoa, **kw):
+    """Ghi một cảnh báo dữ liệu (không phải cờ của report). Cùng `khoa` chỉ ghi một lần."""
+    if any(w.get("_khoa") == khoa for w in CANH_BAO):
+        return
+    CANH_BAO.append(dict(_khoa=khoa, **kw))
+    log.warning("dữ liệu bất thường: %s", kw)
+
+def doc_point_id(p, clip, frame):
+    """point_id (int) của một dòng face_points; None nếu thiếu/không phải số nguyên 0-49.
+    Chỉ bỏ khoảng trắng hai đầu; không đổi giá trị sai thành ID khác. Dòng hỏng được ghi vào CANH_BAO."""
+    raw = p.get("point_id")
+    s = raw.strip() if isinstance(raw, str) else None
+    if s is not None and re.fullmatch(r"[0-9]+", s) and int(s) in SKELETON_CUA_DIEM:
+        return int(s)
+    canh_bao(id(p), clip=clip, frame=frame, point_id=raw, ly_do="point_id thiếu hoặc không thuộc 0-49")
+    return None
+
+def co_hop_mat(r):
+    """Dòng frames.csv có đủ 4 toạ độ hộp mặt (số)."""
+    try:
+        return all(r.get(k, "").strip() != "" and float(r[k]) == float(r[k])
+                   for k in ("face_x1", "face_y1", "face_x2", "face_y2"))
+    except (ValueError, TypeError):
+        return False
+
 def todo5_bai3_cau_truc(L):
     """TODO-5 (Bài 3, Facial Landmark 50). Với mỗi (clip, frame):
     - Point ID lặp trong group; skeleton thiếu hẳn (mọi điểm của skeleton không có dòng nào);
@@ -312,24 +360,34 @@ def todo5_bai3_cau_truc(L):
     - trái/phải THEO ẢNH: trung bình x của mattrai (14–21) phải nhỏ hơn matphai (22–29);
       longmaytrai (0–4) nhỏ hơn longmayphai (5–9).
     Gộp các frame liền nhau bằng gop_frame() để báo theo đoạn.
+    Tập frame cần kiểm = frame có dòng điểm + frame có hộp mặt trong frames.csv (kể cả khi 0 điểm).
+    Dòng có point_id không hợp lệ bị bỏ khỏi các kiểm tra và ghi vào CANH_BAO (không tạo cờ mới).
     """
     loi = defaultdict(list)                            # (clip, quy_tac) -> list frame
-    for (clip, frame), pts in L["diem"].items():
+    khoa = {k for k, v in L["diem"].items() if v}
+    for clip, rows in (L.get("frames") or {}).items():
+        khoa |= {(clip, int(r["frame"])) for r in rows if co_hop_mat(r)}
+    for (clip, frame) in sorted(khoa):
+        pts = L["diem"].get((clip, frame), [])
+        hop = [(pid, p) for p in pts if (pid := doc_point_id(p, clip, frame)) is not None]
+        if not hop:                                    # có hộp mặt (hoặc dòng điểm) mà không có điểm dùng được
+            loi[(clip, "thieu_skeleton")].append(frame)
+            continue
         nhom = defaultdict(list)
-        for p in pts:
-            nhom[p["group"]].append(p)
+        for pid, p in hop:
+            nhom[p.get("group", "")].append((pid, p))
         for g, ds in nhom.items():
-            ids = Counter(int(p["point_id"]) for p in ds)
+            ids = Counter(pid for pid, _ in ds)
             if any(n > 1 for n in ids.values()):
                 loi[(clip, "trung_point_id")].append(frame)
             if any(not any(i in ids for i in diem) for diem in SKELETON.values()):
                 loi[(clip, "thieu_skeleton")].append(frame)
-            if any(p["occluded"] == "1" and p["outside"] == "1" for p in ds):
+            if any(p["occluded"] == "1" and p["outside"] == "1" for _, p in ds):
                 loi[(clip, "occ_va_out")].append(frame)
             x = defaultdict(list)                      # skeleton -> list x (điểm có toạ độ)
-            for p in ds:
+            for pid, p in ds:
                 if p["x"] != "":
-                    x[SKELETON_CUA_DIEM.get(int(p["point_id"]))].append(float(p["x"]))
+                    x[SKELETON_CUA_DIEM.get(pid)].append(float(p["x"]))
             for trai, phai in (("mattrai", "matphai"), ("longmaytrai", "longmayphai")):
                 if x[trai] and x[phai] and statistics.mean(x[trai]) >= statistics.mean(x[phai]):
                     loi[(clip, "dao_trai_phai")].append(frame)
@@ -577,6 +635,8 @@ def main():
         w.writeheader(); w.writerows(FLAGS)
     c = Counter((x["phan"], x["quy_tac"]) for x in FLAGS)
     print(f"{len(FLAGS)} cờ -> {a.out}")
+    if CANH_BAO:
+        print(f"CẢNH BÁO: {len(CANH_BAO)} dòng dữ liệu bất thường (đã ghi log, không tạo cờ trong report)", file=sys.stderr)
     for (p, q), n in sorted(c.items()):
         print(f"  {p:5s} {q:22s} {n}")
 
