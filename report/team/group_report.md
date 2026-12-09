@@ -14,12 +14,13 @@ Số liệu mục 1 lấy từ `ket-qua/report_CAB-B01.csv` do `python src/kiem_
 Tổng 77 cờ, trong đó 22 cờ đến từ quy tắc tuỳ chọn (+). Trên lô luyện CAB-L01 (có đáp án), phần bắt buộc đạt precision 89.7%, recall 100% (26/26).
 
 ## 2. Người xem gì
-- Đã mở ảnh/video: … cờ (cách chọn: tất cả 12 cờ OMS mức cao + mẫu các phần còn lại; tổng ít nhất 20 cờ). Danh sách: `ket-qua/issue_list.csv`.
-- Trong số đã mở: … lỗi thật, … hợp lệ  ->  precision ước lượng = … %.
-- Mẫu kiểm tay ngoài cờ (ảnh/clip KHÔNG bị cờ): … mục, thấy … lỗi -> ước lượng lỗi lọt ≈ …
+- Đã mở ảnh/video: 60 cờ trên 77 (cách chọn: tất cả 12 cờ OMS mức cao + mẫu các phần còn lại, gồm cả cờ quy tắc tuỳ chọn; mỗi quy tắc có ít nhất một cờ được mở). Cờ hồ sơ được kiểm bằng tên bảng, khoá dòng và tên cột. Danh sách: `ket-qua/issue_list.csv` (I-001…I-060).
+- Trong số đã mở: 54 lỗi thật, 6 hợp lệ  ->  precision ước lượng = 90%. Gộp các cờ cùng trỏ một lỗi thì còn 42 lỗi riêng biệt (12 cờ trùng ghi "Trùng I-xxx" ở cột viec_can_lam). Sáu cờ hợp lệ: 4 ghế trẻ em trống (I-047, I-050, I-053, I-055) và 2 cờ `thieu_mat_na` mà nguyên nhân thật nằm ở thuộc tính khác (I-033 → I-051, I-034 → I-054).
+- Mẫu kiểm tay ngoài cờ: 8 ảnh OMS không có cờ (ảnh 2, 6, 11, 14, 20, 25, 30, 35) và clip DMS duy nhất không có cờ (`cab_1008`), tổng 9 mục. Thấy 1 lỗi: `cab_1008` 127–173 miệng há rộng kéo dài (MAR ~1,0) nhưng nhãn mouth xen kẽ talk/closed, không có sự kiện yawn (I-061). 8 ảnh OMS không thấy lỗi rõ ở mức xem toàn ảnh -> ước lượng lỗi lọt ≈ 1/9 mục mẫu; mẫu nhỏ nên đây chỉ là chỉ báo.
+- Hai cờ cần mở video để chắc chắn: I-024 (chỉ mắt trái tụt EAR, có thể lóa kính) và I-060 (thứ tự dọc, quyết theo frame mẫu).
 
 ## 3. Rủi ro đã biết (nói thật phần còn lọt)
-- Loại lỗi script không thấy được: box lỏng hoặc lệch nhưng vẫn đúng lớp; người hoặc vật không được gán nhãn (script chỉ kiểm nhãn đã có); mặt nạ dây tô cả phần bị che mà không phủ cổ tay; nhãn `head`/`gaze` sai nhưng vẫn thuộc tập giá trị hợp lệ; EAR thấp do lóa kính và do nhắm mắt thật cho cùng một cờ.
+- Loại lỗi script không thấy được: nhãn mouth sai khi miệng há kéo dài (chưa có quy tắc MAR, đã lọt ở `cab_1008`, I-061); box lỏng hoặc lệch nhưng vẫn đúng lớp; người hoặc vật không được gán nhãn (script chỉ kiểm nhãn đã có); mặt nạ dây tô cả phần bị che mà không phủ cổ tay; nhãn `head`/`gaze` sai nhưng vẫn thuộc tập giá trị hợp lệ; EAR thấp do lóa kính và do nhắm mắt thật cho cùng một cờ.
 - Quy tắc còn báo nhầm (đo trên CAB-L01): `thieu_mat_na` 2 cờ nhầm (lỗi thật ở đó là ghế/belt); `su_kien_vs_frame` 1 cờ trên sự kiện ngắn; `ghe_tre_khong_tre` cờ cả ghế trẻ em trống hợp lệ (mức thấp, chỉ là câu hỏi, phải mở ảnh); `lech_kich_ban` 2 cờ không khớp đáp án; `seat_theo_hong` 1 cờ nhầm; `nhay_diem` 2 cờ ở `cab_9002` frame 160 và 191 (skeleton dịch một bước rồi giữ vị trí mới, có thể là đầu chuyển động thật). Trên CAB-B01, `thu_tu_doc` cờ cả đoạn `cab_1006 122-188` (mặt ngửa có thể hợp lệ) và `nhay_diem` ở `cab_1002` 30, 61 trùng biên đoạn `dao_trai_phai`. Hướng sửa: …
 - (Nhóm bổ sung sau khi review: quy tắc nào trên CAB-B01 có nhiều cờ hợp lệ.)
 
