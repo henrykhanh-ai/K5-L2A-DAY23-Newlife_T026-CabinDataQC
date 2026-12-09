@@ -440,23 +440,126 @@ def todo7_bai4_pose(L):
 def tuychon_danh_tinh_nang_cao(L):
     """(+) Bắt cả 'tran.thi.binh_...' (họ phổ biến, chữ thường), toạ độ không có chữ GPS,
     biển số kiểu 30A-512.34. Và đừng cờ 'GPS tắt' — không có toạ độ thì không lộ vị trí."""
-    pass
+    ho = "nguyen|tran|le|pham|hoang|huynh|phan|vu|vo|dang|bui|do|ho|ngo|duong|ly"
+    mau = [  # (mã quy tắc, biểu thức) — chỉ cờ khi có dữ liệu định danh thật, chữ "GPS" đơn thuần thì bỏ qua
+        ("danh_tinh_ten_nang_cao", re.compile(rf"(?<![a-z])(?:{ho})[._][a-z]+(?:[._][a-z]+)+", re.I)),
+        ("danh_tinh_gps_nang_cao", re.compile(r"-?\d{1,3}\.\d+\s*,\s*-?\d{1,3}\.\d+")),
+        ("danh_tinh_bien_so", re.compile(r"\b\d{2}[A-Z]{1,2}\d?-\d{3}\.?\d{2}\b")),
+    ]
+    # gỡ cờ của bản cơ bản khi dòng chỉ có chữ GPS mà không có tên hay toạ độ (vd "GPS tắt")
+    lo = {r["file"] for r in L["manifest"]
+          if not any(bt.search(r["file"]) or bt.search(r["ghi_chu"]) for _, bt in mau)
+          and not re.search(r"[A-Z][a-z]+_[A-Z][a-z]+", r["file"] + " " + r["ghi_chu"])}
+    FLAGS[:] = [x for x in FLAGS if not (x["quy_tac"] == "danh_tinh" and x["doi_tuong"] in lo)]
+    for r in L["manifest"]:
+        for cot in ("file", "ghi_chu"):
+            for quy_tac, bt in mau:
+                m = bt.search(r[cot])
+                if m:
+                    flag("hoso", r["file"], cot, quy_tac, "cao", "Ô 2", f"{cot} chứa {m.group(0)!r}")
 
 def tuychon_dms_mar_kich_ban(L):
     """(+) MAR (môi trong 42/46, 44/48) cao >= 10 frame mà mouth không phải yawn; số sự kiện
-    theo kich_ban.csv (cột su_kien_ky_vong) khác số sự kiện đã gán -> cờ cấp clip (vi_tri trống)."""
-    pass
+    theo kich_ban.csv (cột su_kien_ky_vong) khác số sự kiện đã gán -> cờ cấp clip (vi_tri trống).
+    Phần MAR chưa làm: guideline không cho ngưỡng "MAR cao", cần nhóm chốt ngưỡng trước."""
+    kb_cua_clip = {r["file"].rsplit(".", 1)[0]: r["scenario"] for r in L["manifest"]}
+    for clip in L["frames"]:
+        kb = L["kich_ban"].get(kb_cua_clip.get(clip, ""))
+        if not kb or kb["su_kien_ky_vong"].strip() in ("", "-"):
+            continue                                   # kịch bản không quy định số sự kiện
+        ky_vong = Counter()
+        for muc in kb["su_kien_ky_vong"].split(";"):
+            ten, _, so = muc.partition("=")
+            ky_vong[ten.strip()] = int(so)
+        da_gan = Counter(e["event"] for e in L["events"].get(clip, []))
+        lech = [f"{t}: kỳ vọng {ky_vong[t]}, gán {da_gan[t]}" for t in SU_KIEN if ky_vong[t] != da_gan[t]]
+        if lech:
+            flag("dms", clip, "", "lech_kich_ban", "thap", "DMS", f"{kb['scenario']} · " + "; ".join(lech))
 
 def tuychon_oms_nang_cao(L):
     """(+) seat theo hông (trung điểm pose 12–13 nằm trong vùng ghế nào, so_do_ghe.json);
     belt=fastened mà hai vai không Visible; person nằm trong box child_seat nhưng khác seat;
     child_seat không có trẻ -> ứng viên 'ghế trống hay thiếu nhãn trẻ' (mức thấp, phải mở ảnh)."""
-    pass
+    ten = L["ten_lop"]
+
+    def thay(d: dict | None) -> bool:
+        return bool(d) and d["x"] != "" and d["occluded"] == "0" and d["outside"] == "0"
+
+    def trong(x: float, y: float, hop: list) -> bool:
+        return hop[0] <= x <= hop[2] and hop[1] <= y <= hop[3]
+
+    for img, anns in L["anh"].items():
+        nguoi = [a for a in anns if ten[a["category_id"]] == "person"]
+        ghe_tre = [a for a in anns if ten[a["category_id"]] == "child_seat"]
+        for p in nguoi:
+            at, diem = p.get("attributes", {}), L["pose"].get(p["id"], {})
+            # ghế theo hông: trung điểm 12–13 nằm trong vùng ghế nào
+            if all(k in diem and diem[k]["x"] != "" and diem[k]["outside"] == "0" for k in (12, 13)):
+                hx = (float(diem[12]["x"]) + float(diem[13]["x"])) / 2
+                hy = (float(diem[12]["y"]) + float(diem[13]["y"])) / 2
+                vung = [s for s, hop in L["vung_ghe"].items() if trong(hx, hy, hop)]
+                if len(vung) == 1 and at.get("seat") and vung[0] != at["seat"]:
+                    flag("oms", img, f"ann={p['id']}", "seat_theo_hong", "tb", "Bài 1 × Bài 4",
+                         f"seat={at['seat']} nhưng hông nằm trong vùng {vung[0]}")
+            if at.get("belt") == "fastened" and diem and not (thay(diem.get(6)) or thay(diem.get(7))):
+                flag("oms", img, f"ann={p['id']}", "belt_khong_can_cu", "tb", "Bài 1",
+                     "belt=fastened nhưng hai vai 6/7 không Visible")
+        for g in ghe_tre:
+            x, y, w, h = g["bbox"]
+            sg = g.get("attributes", {}).get("seat")
+            ben_trong = [p for p in nguoi if trong(p["bbox"][0] + p["bbox"][2] / 2, p["bbox"][1] + p["bbox"][3] / 2,
+                                                   [x, y, x + w, y + h])]
+            for p in ben_trong:
+                if p.get("attributes", {}).get("seat") != sg:
+                    flag("oms", img, f"ann={p['id']};{g['id']}", "ghe_tre_lech", "tb", "Bài 1",
+                         f"person trong box child_seat {sg} nhưng seat={p.get('attributes', {}).get('seat')}")
+            co_tre = any(p.get("attributes", {}).get("age") == "child"
+                         and (p in ben_trong or p.get("attributes", {}).get("seat") == sg) for p in nguoi)
+            if not co_tre:
+                flag("oms", img, f"ann={g['id']}", "ghe_tre_khong_tre", "thap", "Bài 1",
+                     f"child_seat {sg} không có trẻ: ghế trống hay thiếu nhãn trẻ? mở ảnh")
 
 def tuychon_bai3_vi_tri(L):
     """(+) điểm ngoài hộp mặt; skeleton nhảy > 10% bề rộng mặt giữa hai frame;
     thứ tự dọc mắt < mũi < miệng (mức thấp: mặt ngửa với camera táp-lô là hợp lệ)."""
-    pass
+    ngoai, nhay, doc = defaultdict(list), defaultdict(list), defaultdict(list)
+
+    def tb_y(diem: dict, nhom: tuple) -> float | None:
+        ys = [diem[i][1] for sk in nhom for i in SKELETON[sk] if i in diem]
+        return statistics.mean(ys) if ys else None
+
+    for clip, rows in L["frames"].items():
+        truoc, rong = None, None
+        for r in rows:
+            f = int(r["frame"])
+            diem = diem_dung_duoc(L, clip, f)
+            if r["face_x1"] != "":
+                x1, y1, x2, y2 = (float(r[k]) for k in ("face_x1", "face_y1", "face_x2", "face_y2"))
+                if any(not (x1 <= x <= x2 and y1 <= y <= y2) for x, y in diem.values()):
+                    ngoai[clip].append(f)
+                rong = x2 - x1
+            # nhảy: skeleton dịch > 10% bề rộng mặt giữa hai frame liên tiếp (chỉ điểm có ở cả hai frame)
+            if truoc is not None and rong and f not in ngoai[clip] and f - 1 not in ngoai[clip]:
+                for ids in SKELETON.values():
+                    chung = [i for i in ids if i in diem and i in truoc]
+                    if chung and math.hypot(statistics.mean(diem[i][0] - truoc[i][0] for i in chung),
+                                            statistics.mean(diem[i][1] - truoc[i][1] for i in chung)) > 0.10 * rong:
+                        nhay[clip].append(f)
+                        break
+            mat, mui, mieng = tb_y(diem, ("mattrai", "matphai")), tb_y(diem, ("songmui",)),                 tb_y(diem, ("moingoai", "moitrong"))
+            if None not in (mat, mui, mieng) and not (mat < mui < mieng):
+                doc[clip].append(f)
+            truoc = diem
+    for clip, frames in ngoai.items():
+        for a, b in gop_frame(frames):
+            flag("dms", clip, f"{a}-{b}", "diem_ngoai_hop", "thap", "Bài 3", "có điểm Visible nằm ngoài hộp mặt")
+    for clip, frames in nhay.items():
+        for a, b in gop_frame(frames):
+            flag("dms", clip, f"{a}-{b}", "nhay_diem", "thap", "Bài 3", "skeleton dịch > 10% bề rộng mặt giữa hai frame")
+    for clip, frames in doc.items():
+        for a, b in gop_frame(frames):
+            flag("dms", clip, f"{a}-{b}", "thu_tu_doc", "thap", "Bài 3",
+                 "thứ tự dọc mắt < mũi < miệng bị đảo; mặt ngửa với camera táp-lô là hợp lệ, cần mở video")
 
 # =====================================================================
 def main():
