@@ -1,0 +1,40 @@
+ma_issue,phan,doi_tuong,vi_tri,anh_cat_hoac_toa_do,bai_phien_ban_dieu_khoan,quyet_dinh,viec_can_lam,nguoi_xu_ly,quy_tac_script,ghi_chu
+I-001,hoso,cab_2019.mp4,file+ghi_chu,manifest.csv · cab_2019.mp4 · ghi_chu='GPS tắt khi thu' (không có toạ độ),"Ô 2 · danh tính (tên thật, toạ độ)",,,An,danh_tinh,Cờ script: DANH TINH
+I-002,hoso,Nguyen_Van_An_ngap.mp4,file+ghi_chu,manifest.csv · Nguyen_Van_An_ngap.mp4 · cột file chứa dạng Ho_Ten,"Ô 2 · danh tính (tên thật, toạ độ)",,,An,danh_tinh,Cờ script: DANH TINH
+I-003,hoso,cab_2252.mp4,file+ghi_chu,"manifest.csv · cab_2252.mp4 · ghi_chu='GPS 21.0285,105.8542 bãi thử'","Ô 2 · danh tính (tên thật, toạ độ)",,,An,danh_tinh,Cờ script: DANH TINH
+I-004,dms,cab_1002,120-269,ket-qua/issue/xem_cab_1002_f190.png,"Day21-DMS · nhãn frame và sự kiện (30 fps, start/end tính cả hai đầu)",,,Khánh,end_nho_hon_start,Cờ script: dòng 4: end < start
+I-005,dms,cab_1005,141-146,ket-qua/issue/xem_cab_1005_f143.png,"Day21-DMS · nhãn frame và sự kiện (30 fps, start/end tính cả hai đầu)",,,Khánh,su_kien_qua_ngan,Cờ script: dòng 8: eyes_closed 6 frame
+I-006,oms,3,ann=15;18,ket-qua/issue/xem_oms_3.png,Day22-OMS · Bài 1 box/thuộc tính,,,Loan,trung_ghe,"Cờ script: ghế S5: ['adult', 'adult']"
+I-007,oms,9,ann=51,ket-qua/issue/xem_oms_9.png,Day22-OMS · Bài 1 box/thuộc tính,,,Loan,tre_ghe_lai,Cờ script: TRE O GHE LAI
+I-008,oms,12,ann=85,ket-qua/issue/xem_oms_12.png,Day22-OMS · Bài 1 box/thuộc tính,,,Loan,thieu_thuoc_tinh,Cờ script: THIEU belt
+I-009,hoso,cab_2033.mp4,consent_id,"manifest.csv · cab_2033.mp4 (P035, real) · consent_id trống, ghi_chu='phiếu gửi sau'",Ô 2 · đồng ý,,,Loan,thieu_phieu,Cờ script: THIEU PHIEU: clip thật không có consent_id
+I-010,hoso,cab_2042.mp4,consent_id,"phieu_dong_y.csv · C021 · trang_thai=da_rut, ngay_rut=2026-12-01","Ô 2 · đồng ý (6 ô tick, tự nguyện, chưa rút)",,,Loan,phieu_khong_hop_le,Cờ script: C021: đã rút 2026-12-01
+I-011,hoso,cab_2082.mp4,consent_id,phieu_dong_y.csv · C045 · nguoi_tick=nhan_vien,"Ô 2 · đồng ý (6 ô tick, tự nguyện, chưa rút)",,,Loan,phieu_khong_hop_le,Cờ script: C045: nguoi_tick=nhan_vien
+I-012,hoso,cab_2094.mp4,consent_id,"manifest.csv · cab_2094.mp4 person_id=P002, consent_id=C001; phieu_dong_y.csv · C001 person_id=P001",Ô 2 · đồng ý,,,Loan,phieu_sai_nguoi,"Cờ script: C001 là phiếu của P001, clip của P002"
+I-013,hoso,cab_2214.mp4,consent_id,phieu_dong_y.csv · C026 · rut_lai=0,"Ô 2 · đồng ý (6 ô tick, tự nguyện, chưa rút)",,,Loan,phieu_khong_hop_le,Cờ script: C026: thiếu tick rut_lai
+I-014,hoso,syn_0001.png,split,manifest.csv · syn_0001.png source=synth; chia_tap.csv · split=test,Ô 3 · chia tập,,,An,synth_trong_test,Cờ script: synthetic nằm trong tập test
+I-015,hoso,P002,split,"chia_tap.csv · P002: cab_2074 train; cab_2094, cab_2177, cab_2239, cab_2259, cab_2280 test",Ô 3 · chia tập theo người,,,An,ro_ri_nguoi,Cờ script: P002 có clip ở cả train và test (6 clip)
+I-016,hoso,ma_tran,khau_trang|nang_gat,manifest.csv (real) × nguoi_tham_gia.csv phu_kien; muc_tieu.json muc_tieu_moi_o,Ô 1 · ma trận phủ,,,An,o_thieu,Cờ script: khau_trang × nang_gat: 0 clip thật < mục tiêu 10
+I-017,dms,cab_1001,286-348,ket-qua/issue/xem_cab_1001_f300.png,"Day21-DMS · nhãn frame và sự kiện (30 fps, start/end tính cả hai đầu)",,,Khánh,su_kien_vs_frame,Cờ script: dòng 3: yawn chỉ 3/63 frame mouth=yawn
+I-018,dms,cab_1001,226-288,ket-qua/issue/xem_cab_1001_f250.png,"Day21-DMS · nhãn frame và sự kiện (30 fps, start/end tính cả hai đầu)",,,Khánh,frame_thieu_su_kien,"Cờ script: mouth=yawn liên tục 63 frame, không có sự kiện yawn"
+I-019,dms,cab_1003,230-277,ket-qua/issue/xem_cab_1003_f250.png,"Day21-DMS · nhãn frame và sự kiện (30 fps, start/end tính cả hai đầu)",,,Khánh,frame_thieu_su_kien,"Cờ script: eye=closed liên tục 48 frame, không có sự kiện eyes_closed"
+I-020,dms,cab_1004,300-304,ket-qua/issue/xem_cab_1004_f302.png,"Day21-DMS · nhãn frame và sự kiện (30 fps, start/end tính cả hai đầu)",,,Khánh,gia_tri_khong_hop_le,"Cờ script: gaze ngoài ['road', 'mirror', 'cluster', 'side', 'phone']: ''"
+I-021,dms,cab_1004,70-109,ket-qua/issue/xem_cab_1004_f100.png;ket-qua/issue/xem_cab_1004_ear.png,"Day21-DMS · nhãn frame và sự kiện (30 fps, start/end tính cả hai đầu)",,,Khánh,su_kien_vs_frame,Cờ script: dòng 6: eyes_closed có 18 frame eye=open
+I-022,dms,cab_1005,141-146,ket-qua/issue/xem_cab_1005_f143.png,"Day21-DMS · nhãn frame và sự kiện (30 fps, start/end tính cả hai đầu)",,,Khánh,su_kien_vs_frame,Cờ script: dòng 8: eyes_closed có 1 frame eye=open
+I-023,dms,cab_1007,156-194,ket-qua/issue/xem_cab_1007_f170.png,"Day21-DMS · nhãn frame và sự kiện (30 fps, start/end tính cả hai đầu)",,,Khánh,su_kien_vs_frame,Cờ script: dòng 10: eyes_closed có 6 frame eye=open
+I-024,dms,cab_1007,156-185,ket-qua/issue/xem_cab_1007_f170.png,"Day21-DMS · nhãn frame và sự kiện (30 fps, start/end tính cả hai đầu)",,,Khánh,chong_lan,Cờ script: eyes_closed dòng 9 và 10 chồng nhau
+I-025,dms,cab_1003,154-171,ket-qua/issue/xem_cab_1003_f160.png;ket-qua/issue/xem_cab_1003_ear.png,Day21-DMS × Bài 3 · EAR theo từng clip,,,Quân,ear_vs_nhan,Cờ script: mattrai: eye=open nhưng EAR < 45% mức mở (0.210) trong 18 frame
+I-026,dms,cab_1004,92-109,ket-qua/issue/xem_cab_1004_f100.png;ket-qua/issue/xem_cab_1004_ear.png,Day21-DMS × Bài 3 · EAR theo từng clip,,,Quân,ear_vs_nhan,Cờ script: mattrai: eye=open nhưng EAR < 45% mức mở (0.298) trong 18 frame
+I-027,dms,cab_1002,30-60,ket-qua/issue/xem_cab_1002_f45.png,Bài 3 · trái/phải theo ảnh,,,An,dao_trai_phai,Cờ script: dao_trai_phai 31 frame
+I-028,dms,cab_1005,200-209,ket-qua/issue/xem_cab_1005_f205.png,Bài 3 Facial Landmark 50,,,An,trung_point_id,Cờ script: trung_point_id 10 frame
+I-029,dms,cab_1006,220-230,ket-qua/issue/xem_cab_1006_f225.png,Bài 3 Facial Landmark 50,,,An,occ_va_out,Cờ script: occ_va_out 11 frame
+I-030,dms,cab_1006,20-80,ket-qua/issue/xem_cab_1006_f50.png,Bài 3 Facial Landmark 50,,,An,thieu_skeleton,Cờ script: thieu_skeleton 61 frame
+I-031,oms,17,ann=117,ket-qua/issue/xem_oms_17.png,"Bài 2 · mặt nạ dây, chỉ tô pixel nhìn thấy",,,Quân,thieu_mat_na,Cờ script: S2 belt=fastened nhưng không có mặt nạ diagonal
+I-032,oms,19,ann=131;132,ket-qua/issue/xem_oms_19.png,Bài 2 · mặt nạ dây,,,Quân,mat_na_trung,Cờ script: giao 92% diện tích mặt nạ nhỏ hơn
+I-033,oms,21,ann=146;145,ket-qua/issue/xem_oms_21.png,"Bài 2 · mặt nạ dây, chỉ tô pixel nhìn thấy",,,Quân,mat_na_phu_tay,Cờ script: cổ tay 10 Visible nằm trong mặt nạ dây chéo S1
+I-034,oms,33,ann=219,ket-qua/issue/xem_oms_33.png,"Bài 2 · mặt nạ dây, chỉ tô pixel nhìn thấy",,,Quân,thieu_mat_na,Cờ script: S5 belt=fastened nhưng không có mặt nạ diagonal
+I-035,oms,38,ann=246,ket-qua/issue/xem_oms_38.png,"Bài 2 · mặt nạ dây, chỉ tô pixel nhìn thấy",,,Quân,thieu_mat_na,Cờ script: S4 belt=fastened nhưng không có mặt nạ diagonal
+I-036,oms,23,ann=160,ket-qua/issue/xem_oms_23.png,Bài 4 · L = trái ảnh = số lẻ,,,Loan,pose_dao_lr,"Cờ script: L (lẻ) không nằm bên trái ảnh: ['7/6', '13/12']"
+I-037,oms,26,ann=180,ket-qua/issue/xem_oms_26.png,Bài 4 · pose 17 điểm,,,Loan,pose_occ_out,Cờ script: điểm [14] vừa Occluded vừa Outside
+I-038,oms,28,ann=194,ket-qua/issue/xem_oms_28.png,Bài 4 · dưới 6 điểm Visible ghi UNCERTAIN_SCOPE,,,Loan,pose_thieu_scope,Cờ script: chỉ 5/17 điểm Visible mà không ghi UNCERTAIN_SCOPE
+I-039,oms,31,ann=206,ket-qua/issue/xem_oms_31.png,Bài 4 · pose 17 điểm,,,Loan,thieu_pose,Cờ script: person không có skeleton pose
